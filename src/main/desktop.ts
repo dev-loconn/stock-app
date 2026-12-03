@@ -204,13 +204,18 @@ ipcMain.handle('stock:connect', async (event, value: unknown) => {
 });
 ipcMain.handle('stock:connection-mode', async (event, mode: unknown) => {
   authorize(event, 'settings');
-  if (mode !== 'cloud' && mode !== 'opend') return { ok: false, message: '连接方式无效' };
+  if (mode !== 'cloud' && mode !== 'opend' && mode !== 'longbridge') return { ok: false, message: '连接方式无效' };
   const previous = store.preferences;
   try {
     if (mode === 'opend' && previous.watchlist.some(item => item.symbol.startsWith('BJ.'))) throw Error('北交所行情请使用富途云端连接');
     cloudAuth.cancelLogin(); await store.update(current => ({ ...current, connectionMode: mode }));
     service.configure(store.preferences, store.key); broadcast(); return { ok: true };
   } catch (error) { return { ok: false, message: error instanceof Error ? error.message : '连接方式保存失败' }; }
+});
+ipcMain.handle('stock:longbridge-auth', async (event, action: unknown) => {
+  authorize(event, 'settings');
+  try { await service.longbridgeAuth(action); return { ok: true }; }
+  catch (error) { return { ok: false, message: error instanceof Error ? error.message : '长桥授权操作失败' }; }
 });
 ipcMain.handle('stock:cloud-login', async event => {
   authorize(event, 'settings');
@@ -432,7 +437,7 @@ if (!app.requestSingleInstanceLock()) {
         void import('./catalog-cloud-check.js').then(module => module.checkCatalogCloud(catalog, cloudAuth, cloud.request))
           .catch(() => console.error('目录云端核验未完成，请检查登录状态；未记录凭证'));
       }
-      if (!store.preferences.watchlist.length || (store.preferences.connectionMode === 'cloud' ? cloudAuth.state().status !== 'authorized' : !store.key) || store.warning) openSettings();
+      if (!store.preferences.watchlist.length || (store.preferences.connectionMode === 'cloud' ? cloudAuth.state().status !== 'authorized' : store.preferences.connectionMode === 'longbridge' ? state().longbridge !== 'authorized' : !store.key) || store.warning) openSettings();
       screen.on('display-removed', () => applyAppearance()); screen.on('display-metrics-changed', () => applyAppearance());
     } else if (shortcutsCheck) {
       const { runShortcutCheck } = await import('./shortcut-check.js');

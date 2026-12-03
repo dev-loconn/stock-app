@@ -159,10 +159,19 @@ function Settings({ state }: { state?: StockState }) {
     {state?.settingsWarning && <p className="search-error" role="alert">{state.settingsWarning}</p>}
     <section><h2>行情连接</h2>
       <label>连接方式<select aria-label="连接方式" value={state?.preferences.connectionMode || 'cloud'} disabled={busy || !state} onChange={event => void task(async () => {
-        const result = await window.stockBar.setConnectionMode(event.target.value as 'cloud' | 'opend');
+        const result = await window.stockBar.setConnectionMode(event.target.value as 'cloud' | 'opend' | 'longbridge');
         if (!result.ok) throw Error(result.message); setMessage('连接方式已保存');
-      })}><option value="cloud">富途云端（默认，无需 OpenD）</option><option value="opend">本地 OpenD（备用）</option></select></label>
-      {state?.preferences.connectionMode !== 'opend' ? <div className="cloud-connection">
+      })}><option value="cloud">富途云端（默认，无需 OpenD）</option><option value="longbridge">长桥</option><option value="opend">本地 OpenD（备用）</option></select></label>
+      {state?.preferences.connectionMode === 'longbridge' ? <div className="cloud-connection">
+        <p>使用自己的长桥账号在系统浏览器授权，港股、美股和沪深 A 股报价按账户行情权限显示。</p>
+        <div className="setting-actions">{(state.longbridge === 'authorizing' ? ['cancel'] as const :
+          state.longbridge === 'authorized' ? ['login', 'logout'] as const : ['login'] as const).map(action =>
+          <button key={action} disabled={busy} onClick={() => void task(async () => {
+            const result = await window.stockBar.longbridgeAuth(action);
+            if (!result.ok) throw Error(result.message);
+          })}>{action === 'cancel' ? '取消登录' : action === 'logout' ? '退出长桥登录' :
+            state.longbridge === 'authorized' ? '重新连接长桥' : '登录长桥'}</button>)}</div>
+      </div> : state?.preferences.connectionMode !== 'opend' ? <div className="cloud-connection">
         <p>{state?.cloud?.message || '使用富途官方网页登录，无需安装 OpenD'}</p>
         <p className="muted">在系统浏览器登录并仅授权行情读取。使用 Windows 系统保护记住授权后，下次启动自动连接。</p>
         <div className="setting-actions"><button disabled={busy || !state} onClick={() => void task(async () => {

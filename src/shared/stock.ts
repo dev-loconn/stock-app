@@ -1,27 +1,27 @@
 import { DEFAULT_SHORTCUTS, type ShortcutBindings, type ShortcutStatuses, type ShortcutCapture } from './shortcuts';
 export type Session = 'regular' | 'pre' | 'after' | 'overnight';
 export type Connection = 'disconnected' | 'connecting' | 'connected' | 'retrying';
-export type ConnectionMode = 'cloud' | 'opend';
+export type ConnectionMode = 'cloud' | 'opend' | 'longbridge';
 export interface CloudLoginState { status: 'signedOut' | 'authorizing' | 'authorized'; remembered: boolean; message: string }
 export interface WatchItem { symbol: string; name: string; securityType: number; aliases?: string[]; showInBar?: boolean }
 export type SecurityMarket = 'HK' | 'US' | 'SH' | 'SZ' | 'BJ';
 export type SearchMarket = SecurityMarket | 'CN' | 'all';
-export const WATCH_MARKETS = ['all', 'HK', 'US'] as const;
+export const WATCH_MARKETS = ['all', 'HK', 'US', 'CN'] as const;
 export type WatchMarket = typeof WATCH_MARKETS[number];
-export const WATCH_MARKET_NAMES: Record<WatchMarket, string> = { all: '全部', HK: '港股', US: '美股' };
+export const WATCH_MARKET_NAMES: Record<WatchMarket, string> = { all: '全部', HK: '港股', US: '美股', CN: 'A 股' };
 export function validateWatchMarket(value: unknown): WatchMarket {
   if (!WATCH_MARKETS.includes(value as WatchMarket)) throw Error('市场选择无效');
   return value as WatchMarket;
 }
 export function marketItems<T extends WatchItem>(items: T[], market: WatchMarket = 'all'): T[] {
-  return market === 'all' ? items : items.filter(item => item.symbol.startsWith(`${market}.`));
+  return market === 'all' ? items : items.filter(item => matchesMarket(item.symbol.slice(0, 2), market));
 }
 export function nextWatchMarket(market: WatchMarket): WatchMarket {
   return WATCH_MARKETS[(WATCH_MARKETS.indexOf(market) + 1) % WATCH_MARKETS.length];
 }
 export const SECURITY_MARKETS: SecurityMarket[] = ['HK', 'US', 'SH', 'SZ', 'BJ'];
 export const MARKET_NAMES: Record<SecurityMarket, string> = { HK: '港股', US: '美股', SH: '沪股', SZ: '深股', BJ: '北交所' };
-export function matchesMarket(current: SecurityMarket, filter: unknown): boolean {
+export function matchesMarket(current: string, filter: unknown): boolean {
   return filter === 'all' || current === filter || filter === 'CN' && ['SH', 'SZ', 'BJ'].includes(current);
 }
 export interface DirectoryMarketState { market: SecurityMarket; count: number; updatedAt?: number; refreshing: boolean; error?: string }
@@ -55,6 +55,7 @@ export interface StockState {
   rows: StockRow[]; updatedAt: number;
   directory?: DirectoryState;
   cloud?: CloudLoginState;
+  longbridge?: 'authorizing' | 'authorized' | 'signedOut';
 }
 export interface ConnectionInput { host: string; port: number; ssl: boolean; key?: string; rememberKey: boolean; clearKey?: boolean }
 export interface Result { ok: boolean; message?: string }
@@ -70,6 +71,7 @@ export interface StockBridge {
   onState: (listener: (state: StockState) => void) => () => void;
   connect: (input: ConnectionInput) => Promise<Result>;
   setConnectionMode: (mode: ConnectionMode) => Promise<Result>;
+  longbridgeAuth: (action: 'login' | 'logout' | 'cancel') => Promise<Result>;
   loginCloud: () => Promise<Result>;
   cancelCloudLogin: () => Promise<Result>;
   logoutCloud: () => Promise<Result>;

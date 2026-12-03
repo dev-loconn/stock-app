@@ -35,6 +35,8 @@ async function main() {
     description: pkg.description, main: pkg.main, dependencies: pkg.dependencies }, null, 2) + '\n');
   for (const [directory, entry] of Object.entries(lock.packages)) {
     if (!directory.startsWith('node_modules/') || entry.dev) continue;
+    if (entry.optional && entry.os && !entry.os.includes(process.platform)) continue;
+    if (entry.optional && entry.cpu && !entry.cpu.includes(process.arch)) continue;
     // Copy exact installed production dependency locations, including nested versions and licenses.
     await fs.cp(path.join(root, directory), path.join(app, directory), { recursive: true });
   }

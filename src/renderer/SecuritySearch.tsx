@@ -39,6 +39,7 @@ export function SecuritySearchPanel({ state, busy, onAdd }: {
 
   const disabledReason = (value: string) => watchlist.some(item => item.symbol === value) ? '已添加'
     : busy ? '处理中…'
+    : value.startsWith('BJ.') && state?.preferences.connectionMode === 'longbridge' ? '长桥暂不支持北交所'
     : value.startsWith('BJ.') && state?.preferences.connectionMode === 'opend' ? '请切换富途云端' : !connected ? '连接后添加' : '';
   const add = (value: string) => { if (!disabledReason(value) && !loading && !composingRef.current) void onAdd(value); };
   const keyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -101,7 +102,7 @@ export function SecuritySearchPanel({ state, busy, onAdd }: {
           {item.error && <small className="search-error">{item.error}{item.count ? '；继续使用已有目录' : ''}</small>}
         </div>)}
       </div>
-      <p className="muted search-coverage">AKShare 目录每日自动同步，可离线按代码、中英文名称和拼音首字母搜索。添加时由行情服务核验证券；名称覆盖因数据源而异，行情权限以富途为准。</p>
+      <p className="muted search-coverage">AKShare 目录每日自动同步，可离线按代码、中英文名称和拼音首字母搜索。添加时由当前行情服务核验证券，报价和推送取决于所选账户的行情权限。</p>
     </details>
   </div>;
 }

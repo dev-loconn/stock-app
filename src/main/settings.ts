@@ -51,7 +51,7 @@ export class SettingsStore {
       validateConnection({ ...source, rememberKey: false });
       let watchlist = readWatchlist(source.watchlist, data.version === 3 || data.version === 5);
       if (data.version === 4) watchlist = flattenVersion4(watchlist, (source as unknown as Record<string, unknown>).allView);
-      if (source.connectionMode !== undefined && !['cloud', 'opend'].includes(source.connectionMode)) throw Error('连接方式无效');
+      if (source.connectionMode !== undefined && !['cloud', 'opend', 'longbridge'].includes(source.connectionMode)) throw Error('连接方式无效');
       this.preferences = { connectionMode: source.connectionMode || 'cloud', host: source.host, port: source.port, ssl: source.ssl,
         ...appearance, watchlist, watchMarket: source.watchMarket === undefined ? 'all' : validateWatchMarket(source.watchMarket), shortcuts: structuredClone(DEFAULT_SHORTCUTS) };
       // A damaged hotkey section must not discard the watchlist or protected connection.

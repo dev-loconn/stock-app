@@ -40,6 +40,7 @@ const stock: StockBridge = {
   },
   connect: input => ipcRenderer.invoke('stock:connect', input),
   setConnectionMode: mode => ipcRenderer.invoke('stock:connection-mode', mode),
+  longbridgeAuth: action => ipcRenderer.invoke('stock:longbridge-auth', action),
   loginCloud: () => ipcRenderer.invoke('stock:cloud-login'),
   cancelCloudLogin: () => ipcRenderer.invoke('stock:cloud-cancel'),
   logoutCloud: () => ipcRenderer.invoke('stock:cloud-logout'),

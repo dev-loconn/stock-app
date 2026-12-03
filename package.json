@@ -1,6 +1,6 @@
 {
   "name": "stock-bar",
-  "version": "0.12.3",
+  "version": "0.12.7",
   "private": true,
   "description": "Windows floating stock bar with Futu cloud login and optional local OpenD",
   "main": "dist-electron/main/main.js",
@@ -27,6 +27,7 @@
   },
   "dependencies": {
     "futu-api": "10.11.7108",
+    "longbridge": "5.6.1",
     "opencc-js": "1.4.2",
     "pinyin-pro": "3.29.5",
     "react": "19.3.1",
